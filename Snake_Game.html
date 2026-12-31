@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Snake Game</title>
+  <style>
+body { font-family: Arial, sans-serif; text-align: center; background: #14361f; color: #fff; }
+input[type="checkbox"] { position: absolute; opacity: 0; pointer-events: none; }
+.wrap { position: relative; width: 300px; margin: auto; }
+.board { display: grid; grid-template-columns: repeat(6, 50px); grid-template-rows: repeat(6, 50px); background: #a8d08d; }
+.seg { font-size: 22px; line-height: 50px; border-radius: 12px; }
+.h0 { background: #2e7d32; }
+.h0::after { content: "👀"; }
+.apple { display: none; z-index: 1; font-size: 32px; line-height: 50px; cursor: pointer; }
+.start, .over, .win { position: absolute; inset: 0; z-index: 2; line-height: 300px; font-size: 24px; font-weight: bold; }
+.start { background: #000a; cursor: pointer; }
+.over { display: none; visibility: hidden; background: #b71c1cee; }
+.win { display: none; background: #1b5e20ee; }
+input[type="reset"] { margin-top: 20px; padding: 10px 24px; }
+.score::after { content: "Apples: 0 / 6"; }
+@keyframes timeup { to { visibility: visible; } }
+#e0:checked ~ .wrap .start { display: none; }
+#e0:checked ~ .wrap .a1 { display: block; }
+#e0:checked ~ .wrap .g1 { display: block; animation: timeup 0s 3s forwards; }
+#e1:checked ~ .wrap .a1, #e1:checked ~ .wrap .g1 { display: none; }
+#e1:checked ~ .wrap .s1 { background: #43a047; }
+#e1:checked ~ .wrap .h0::after { content: ""; }
+#e1:checked ~ .wrap .h1 { background: #2e7d32; }
+#e1:checked ~ .wrap .h1::after { content: "👀"; }
+#e1:checked ~ .score::after { content: "Apples: 1 / 6"; }
+#e1:checked ~ .wrap .a2 { display: block; }
+#e1:checked ~ .wrap .g2 { display: block; animation: timeup 0s 3s forwards; }
+#e2:checked ~ .wrap .a2, #e2:checked ~ .wrap .g2 { display: none; }
+#e2:checked ~ .wrap .s2 { background: #43a047; }
+#e2:checked ~ .wrap .h1::after { content: ""; }
+#e2:checked ~ .wrap .h2 { background: #2e7d32; }
+#e2:checked ~ .wrap .h2::after { content: "👀"; }
+#e2:checked ~ .score::after { content: "Apples: 2 / 6"; }
+#e2:checked ~ .wrap .a3 { display: block; }
+#e2:checked ~ .wrap .g3 { display: block; animation: timeup 0s 3s forwards; }
+#e3:checked ~ .wrap .a3, #e3:checked ~ .wrap .g3 { display: none; }
+#e3:checked ~ .wrap .s3 { background: #43a047; }
+#e3:checked ~ .wrap .h2::after { content: ""; }
+#e3:checked ~ .wrap .h3 { background: #2e7d32; }
+#e3:checked ~ .wrap .h3::after { content: "👀"; }
+#e3:checked ~ .score::after { content: "Apples: 3 / 6"; }
+#e3:checked ~ .wrap .a4 { display: block; }
+#e3:checked ~ .wrap .g4 { display: block; animation: timeup 0s 3s forwards; }
+#e4:checked ~ .wrap .a4, #e4:checked ~ .wrap .g4 { display: none; }
+#e4:checked ~ .wrap .s4 { background: #43a047; }
+#e4:checked ~ .wrap .h3::after { content: ""; }
+#e4:checked ~ .wrap .h4 { background: #2e7d32; }
+#e4:checked ~ .wrap .h4::after { content: "👀"; }
+#e4:checked ~ .score::after { content: "Apples: 4 / 6"; }
+#e4:checked ~ .wrap .a5 { display: block; }
+#e4:checked ~ .wrap .g5 { display: block; animation: timeup 0s 3s forwards; }
+#e5:checked ~ .wrap .a5, #e5:checked ~ .wrap .g5 { display: none; }
+#e5:checked ~ .wrap .s5 { background: #43a047; }
+#e5:checked ~ .wrap .h4::after { content: ""; }
+#e5:checked ~ .wrap .h5 { background: #2e7d32; }
+#e5:checked ~ .wrap .h5::after { content: "👀"; }
+#e5:checked ~ .score::after { content: "Apples: 5 / 6"; }
+#e5:checked ~ .wrap .a6 { display: block; }
+#e5:checked ~ .wrap .g6 { display: block; animation: timeup 0s 3s forwards; }
+#e6:checked ~ .wrap .a6, #e6:checked ~ .wrap .g6 { display: none; }
+#e6:checked ~ .wrap .s6 { background: #43a047; }
+#e6:checked ~ .wrap .h5::after { content: ""; }
+#e6:checked ~ .wrap .h6 { background: #2e7d32; }
+#e6:checked ~ .wrap .h6::after { content: "👀"; }
+#e6:checked ~ .score::after { content: "Apples: 6 / 6"; }
+#e6:checked ~ .wrap .win { display: block; }
+</style>
+</head>
+<body>
+  <h1>🐍 Snake Game</h1>
+  <p>Tap each apple within 3 seconds!</p>
+  <form>
+    <input type="checkbox" id="e0">
+    <input type="checkbox" id="e1">
+    <input type="checkbox" id="e2">
+    <input type="checkbox" id="e3">
+    <input type="checkbox" id="e4">
+    <input type="checkbox" id="e5">
+    <input type="checkbox" id="e6">
+    <p class="score"></p>
+    <div class="wrap">
+      <div class="board">
+      <div style="grid-column:1;grid-row:1" class="seg h0"></div>
+      <div style="grid-column:2;grid-row:1" class="seg s1"></div>
+      <div style="grid-column:3;grid-row:1" class="seg s1"></div>
+      <div style="grid-column:4;grid-row:1" class="seg s1 h1"></div>
+      <label for="e1" style="grid-column:4;grid-row:1" class="apple a1">🍎</label>
+      <div style="grid-column:4;grid-row:2" class="seg s2"></div>
+      <div style="grid-column:4;grid-row:3" class="seg s2 h2"></div>
+      <label for="e2" style="grid-column:4;grid-row:3" class="apple a2">🍎</label>
+      <div style="grid-column:3;grid-row:3" class="seg s3"></div>
+      <div style="grid-column:2;grid-row:3" class="seg s3 h3"></div>
+      <label for="e3" style="grid-column:2;grid-row:3" class="apple a3">🍎</label>
+      <div style="grid-column:2;grid-row:4" class="seg s4"></div>
+      <div style="grid-column:2;grid-row:5" class="seg s4 h4"></div>
+      <label for="e4" style="grid-column:2;grid-row:5" class="apple a4">🍎</label>
+      <div style="grid-column:3;grid-row:5" class="seg s5"></div>
+      <div style="grid-column:4;grid-row:5" class="seg s5"></div>
+      <div style="grid-column:5;grid-row:5" class="seg s5"></div>
+      <div style="grid-column:6;grid-row:5" class="seg s5 h5"></div>
+      <label for="e5" style="grid-column:6;grid-row:5" class="apple a5">🍎</label>
+      <div style="grid-column:6;grid-row:4" class="seg s6"></div>
+      <div style="grid-column:6;grid-row:3" class="seg s6"></div>
+      <div style="grid-column:6;grid-row:2" class="seg s6 h6"></div>
+      <label for="e6" style="grid-column:6;grid-row:2" class="apple a6">🍎</label>
+      </div>
+      <label class="start" for="e0">▶ Tap to Start</label>
+      <div class="over g1">Time up! Game Over</div>
+      <div class="over g2">Time up! Game Over</div>
+      <div class="over g3">Time up! Game Over</div>
+      <div class="over g4">Time up! Game Over</div>
+      <div class="over g5">Time up! Game Over</div>
+      <div class="over g6">Time up! Game Over</div>
+      <div class="win">🎉 You Win!</div>
+    </div>
+    <input type="reset" value="Play Again">
+  </form>
+</body>
+</html>
